@@ -54,7 +54,7 @@ namespace SAModManager
         public static ManagerSettings ManagerSettings { get; set; }
         public static Profiles Profiles { get; set; } = new Profiles();
 
-        private static readonly Mutex mutex = new(true, pipeName);
+        private static Mutex mutex;
         public static Updater.UriQueue UriQueue;
         public static string RepoCommit = SAModManager.Properties.Resources.Version.Trim();
         public static bool isDev = !string.IsNullOrEmpty(SAModManager.Properties.Resources.Dev);
@@ -88,24 +88,24 @@ namespace SAModManager
                 return;
             }
 
-            bool alreadyRunning;
-            try { alreadyRunning = !mutex.WaitOne(0, true); }
-            catch (AbandonedMutexException) { alreadyRunning = false; }
-
             foreach (var arg in args)
             {
                 if (arg == "doupdate")
                 {
-                    if (alreadyRunning)
-                        try { mutex.WaitOne(); }
-                        catch (AbandonedMutexException) { }
-
                     Logger.Log("DoUpdate command started");
                     string pID = args.Length > 4 ? args[4] : null;
                     InstallUpdate(args[2], args[3], pID);
                     return;
                 }
 
+            }
+
+            mutex = new Mutex(true, pipeName, out bool createdNew);
+            bool alreadyRunning = !createdNew;
+            if (alreadyRunning)
+            {
+                try { alreadyRunning = !mutex.WaitOne(0); }
+                catch (AbandonedMutexException) { alreadyRunning = false; }
             }
 
             UpdateHelper.InitHttpClient();
