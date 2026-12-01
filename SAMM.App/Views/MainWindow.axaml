@@ -10,18 +10,23 @@
         Title="SA Mod Manager" FontSize="{DynamicResource ADVTheme.FontSize}"
 		xmlns:dialogHostAvalonia="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
 		xmlns:advconverter="clr-namespace:ADVTheme.Converters;assembly=ADVTheme"
-		xmlns:advcontrols="using:ADVTheme.Controls"
+		xmlns:advcontrols="using:ADVTheme.Controls" xmlns:avaconverter="using:Avalonia.Controls.Converters"
 		xmlns:sammconverters="clr-namespace:SAMM.App.Converters"
 		xmlns:behaviors="clr-namespace:SAMM.App.Behaviors;assembly=SAMM.App"
 		xmlns:i="using:Avalonia.Xaml.Interactivity"
 		Closing="Window_Closing">
 	<Window.Resources>
+		<avaconverter:CornerRadiusFilterConverter x:Key="KeepTopCorners" Filter="TopRight,TopLeft"/>
+		<avaconverter:CornerRadiusFilterConverter x:Key="KeepBottomCorners" Filter="BottomRight,BottomLeft"/>
+		<avaconverter:CornerRadiusFilterConverter x:Key="KeepLeftCorners" Filter="TopLeft,BottomLeft"/>
+		
 		<advconverter:DoubleIncrementConverter x:Key="DialogHostSizeConverter" ModifierMethod="Multiply" ModifierValue="0.8"/>
 		<advconverter:DoubleIncrementConverter x:Key="TabWidth" ModifierMethod="Multiply" ModifierValue="1"/>
 		
 		<sammconverters:ModConfigExists x:Key="ModConfigConverter"/>
 		<sammconverters:ValidGameConverter x:Key="ValidateGameConfigConverter"/>
 		<sammconverters:ModInfoDescriptionConverter x:Key="ModInfoDescriptionConverter"/>
+		<sammconverters:GameCodeDescriptionConverter x:Key="GameCodeDescriptionConverter"/>
 		<sammconverters:DictionaryIndexConverter x:Key="LanguageKeyConverter" DefaultKey="en-US"/>
 		<sammconverters:GameIconConverter x:Key="GameIconConverter"/>
 		
@@ -37,13 +42,14 @@
 		</dialogHostAvalonia:DialogHost.DialogContent>
 		
 		<Grid RowDefinitions="*,Auto">
-			<Grid Margin="7">
-				<TabControl x:Name="ManagerTabs" Theme="{DynamicResource MainWindowTabControl}" Width="{Binding Path=$parent[Window].Bounds.Width}">
-					<TabItem Grid.Column="0" Header="{DynamicResource MainWindow.Mods}" Theme="{DynamicResource WindowTabItem}" TabIndex="0" Tag="{StaticResource ADVTheme.Icon.SonicHead}" IsVisible="{Binding !GameConfig.HideMods}">
-						<Grid RowDefinitions="2,*">
-							<Rectangle Grid.Row="0" Fill="{DynamicResource ADVTheme.Brush.Highlight.Base}" Height="2" VerticalAlignment="Top"/>
-							<Grid ColumnDefinitions="*,Auto" Margin="10" Grid.Row="1">
-								<Grid RowDefinitions="Auto,*,70">
+			<Grid>
+				<TabControl x:Name="ManagerTabs" TabStripPlacement="Left">
+					<TabItem Grid.Column="0" ToolTip.Tip="{DynamicResource MainWindow.Mods}" 
+							 Theme="{DynamicResource WindowTabItem}" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepLeftCorners}}" 
+							 TabIndex="0" Tag="{StaticResource ADVTheme.Icon.SonicHead}" IsVisible="{Binding !GameConfig.HideMods}" >
+						<Border BorderBrush="{DynamicResource ADVTheme.Brush.Highlight.Base}" BorderThickness="2,0,0,0" Margin="-6,0,0,0">
+							<Grid ColumnDefinitions="*,Auto" Margin="10">
+								<Grid RowDefinitions="Auto,*,100">
 									<Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="5" Margin="5,2,5,7">
 										<TextBlock Grid.Column="0" Text="{DynamicResource MainWindow.Mods.Profiles}" VerticalAlignment="Center"/>
 										<Button x:Name="ProfileManagerButton" Grid.Column="1" Height="30" Width="30" ToolTip.Tip="{DynamicResource MainWindow.Mods.ProfileManager.ToolTip}" Click="OpenProfileDialog">
@@ -55,12 +61,12 @@
 										<ComboBox x:Name="ProfileListBox" Grid.Column="3" ItemsSource="{Binding UserProfiles.Profiles}" SelectedIndex="{Binding UserProfiles.ProfileIndex}"/>
 									</Grid>
 									<Grid Grid.Row="1">
-										<DataGrid x:Name="ModList" ItemsSource="{Binding ModEntries}" Margin="2,2,7,2" IsReadOnly="True"
+										<DataGrid x:Name="ModList" ItemsSource="{Binding ModEntries}" Margin="2,2,7,0" IsReadOnly="True"
 												  CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True" CellTheme="{StaticResource ModEntryCell}"
-												  BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}" BorderThickness="2" CornerRadius="{DynamicResource ADVTheme.CornerRadius}"
+												  BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}" BorderThickness="2" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepTopCorners}}"
 												  GridLinesVisibility="Horizontal">
 											<DataGrid.Columns>
-												<DataGridTemplateColumn HeaderPointerPressed="DataGridTemplateColumn_HeaderPointerPressed">
+												<DataGridTemplateColumn HeaderPointerPressed="ModList_Unsort" CanUserResize="False" CanUserReorder="False" Tag="{Binding ElementName=ModList}">
 													<DataTemplate>
 														<Grid ColumnDefinitions="*,*">
 															<Border Name="PART_DataGridGrabBorder" Background="Transparent" BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}">
@@ -85,11 +91,11 @@
 											</DataGrid.Columns>
 										</DataGrid>
 									</Grid>
-									<Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="7">
-										<TextBlock Text="Description: "/>
-										<TextBlock Grid.Column="1" Text="{Binding ElementName=ModList, Path=SelectedItem, Converter={StaticResource ModInfoDescriptionConverter}}"
+									<Border Grid.Row="2" Margin="2,-2,7,2" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepBottomCorners}}"
+										Background="{DynamicResource ADVTheme.Brush.Controls.Dark}" BorderThickness="2" BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}">
+										<TextBlock Margin="5" Text="{Binding ElementName=ModList, Path=SelectedItem, Converter={StaticResource ModInfoDescriptionConverter}}"
 												   TextWrapping="Wrap"/>
-									</Grid>
+									</Border>
 								</Grid>
 								<StackPanel Grid.Column="1" Margin="2" Orientation="Vertical" Spacing="5">
 									<Button x:Name="Refresh" IsEnabled="{Binding Path=GameConfig, Converter={StaticResource ValidateGameConfigConverter}}">
@@ -103,46 +109,77 @@
 									</Button>
 								</StackPanel>
 							</Grid>
-						</Grid>
+						</Border>
 					</TabItem>
 
-					<TabItem Grid.Column="1" Header="{DynamicResource MainWindow.Codes}" Theme="{StaticResource WindowTabItem}" TabIndex="1" BorderThickness="0" Tag="{StaticResource ADVTheme.Icon.Plus}" IsVisible="{ Binding !GameConfig.HideCodes }">
+					<TabItem Grid.Column="1" ToolTip.Tip="{DynamicResource MainWindow.Codes}" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepLeftCorners}}"
+							 Theme="{StaticResource WindowTabItem}" TabIndex="1" BorderThickness="0" 
+							 Tag="{StaticResource ADVTheme.Icon.Plus}" IsVisible="{ Binding !GameConfig.HideCodes }">
+						<Border BorderBrush="{DynamicResource ADVTheme.Brush.Highlight.Base}" BorderThickness="2,0,0,0" Margin="-6,0,0,0">
+							<Grid Margin="10" RowDefinitions="*, 100" ColumnDefinitions="*,Auto">
+								<DataGrid x:Name="CodeList" ItemsSource="{Binding CodeManager.LoaderCodes}" CanUserResizeColumns="True" CanUserSortColumns="True"
+										  CellTheme="{StaticResource ModEntryCell}" BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}" BorderThickness="2" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepTopCorners}}"
+										  Margin="2,2,7,0">
+									<DataGrid.Columns>
+										<DataGridTemplateColumn Width="30" CanUserResize="False" HeaderPointerPressed="CodeList_Unsort">
+											<DataTemplate>
+												<Grid Margin="2" HorizontalAlignment="Center">
+													<CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding !Required}"/>
+												</Grid>
+											</DataTemplate>
+										</DataGridTemplateColumn>
+										<DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" FontSize="{DynamicResource ADVTheme.FontSize}" Width="*"/>
+										<DataGridTextColumn Header="Author" Binding="{Binding Author}" FontSize="{DynamicResource ADVTheme.FontSize}" Width="*"/>
+										<DataGridTextColumn Header="Category" Binding="{Binding Category}" FontSize="{DynamicResource ADVTheme.FontSize}" Width="*"/>
+										<DataGridTextColumn Header="Source" Binding="{Binding Group}" FontSize="{DynamicResource ADVTheme.FontSize}" Width="*" IsVisible="{Binding !GameConfig.HideCodeSource}"/>
+									</DataGrid.Columns>
+								</DataGrid>
+								<StackPanel Grid.Column="1" Spacing="5" Margin="2" Orientation="Vertical">
+									<Button x:Name="SelectAllCodes">
+										<Path Width="24" Data="{StaticResource ADVTheme.Icon.SelectAll}" Fill="{DynamicResource ADVTheme.Brush.Gray.Base}"/>
+									</Button>
+									<Button x:Name="DeselectAllCodes">
+										<Path Width="24" Data="{StaticResource ADVTheme.Icon.DeselectAll}" Fill="{DynamicResource ADVTheme.Brush.Gray.Base}"/>
+									</Button>
+								</StackPanel>
+								<Border Grid.Row="1" Margin="2,-2,7,2" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepBottomCorners}}"
+										Background="{DynamicResource ADVTheme.Brush.Controls.Dark}" BorderThickness="2" BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}">
+									<TextBlock x:Name="CodeDescription" Margin="5" Text="{Binding ElementName=CodeList, Path=SelectedItem, Converter={StaticResource GameCodeDescriptionConverter}}"
+											   TextWrapping="Wrap"/>
+								</Border>
+							</Grid>
+						</Border>
+					</TabItem>
+
+					<TabItem Grid.Column="2" ToolTip.Tip="{DynamicResource MainWindow.GameConfig}" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepLeftCorners}}"
+							 Theme="{StaticResource WindowTabItem}" TabIndex="2" BorderThickness="0" 
+							 Tag="{StaticResource ADVTheme.Icon.Plus}" IsVisible="{ Binding !GameConfig.HideConfig }">
 						<ScrollViewer AllowAutoHide="True">
-							<Grid RowDefinitions="2,*">
-								<Rectangle Grid.Row="0" Fill="{DynamicResource ADVTheme.Brush.Highlight.Base}" Height="2" VerticalAlignment="Top"/>
+							<Border BorderBrush="{DynamicResource ADVTheme.Brush.Highlight.Base}" BorderThickness="2,0,0,0" Margin="-6,0,0,0">
 								<Grid Grid.Row="1" Margin="10">
 									<!-- Place Tab content here. -->
 								</Grid>
-							</Grid>
+							</Border>
 						</ScrollViewer>
 					</TabItem>
 
-					<TabItem Grid.Column="2" Header="{DynamicResource MainWindow.GameConfig}" Theme="{StaticResource WindowTabItem}" TabIndex="2" BorderThickness="0" Tag="{StaticResource ADVTheme.Icon.Plus}" IsVisible="{ Binding !GameConfig.HideConfig }">
+					<TabItem Grid.Column="3" ToolTip.Tip="{DynamicResource MainWindow.TestSpawn}" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepLeftCorners}}"
+							 Theme="{StaticResource WindowTabItem}" TabIndex="3" BorderThickness="0" 
+							 Tag="{StaticResource ADVTheme.Icon.Plus}" IsVisible="{ Binding !GameConfig.HideTestSpawn }">
 						<ScrollViewer AllowAutoHide="True">
-							<Grid RowDefinitions="2,*">
-								<Rectangle Grid.Row="0" Fill="{DynamicResource ADVTheme.Brush.Highlight.Base}" Height="2" VerticalAlignment="Top"/>
+							<Border BorderBrush="{DynamicResource ADVTheme.Brush.Highlight.Base}" BorderThickness="2,0,0,0" Margin="-6,0,0,0">
 								<Grid Grid.Row="1" Margin="10">
 									<!-- Place Tab content here. -->
 								</Grid>
-							</Grid>
+							</Border>
 						</ScrollViewer>
 					</TabItem>
 
-					<TabItem Grid.Column="3" Header="{DynamicResource MainWindow.TestSpawn}" Theme="{StaticResource WindowTabItem}" TabIndex="3" BorderThickness="0" Tag="{StaticResource ADVTheme.Icon.Plus}" IsVisible="{ Binding !GameConfig.HideTestSpawn }">
+					<TabItem Grid.Column="4" ToolTip.Tip="{DynamicResource MainWindow.Settings}" CornerRadius="{Binding ThemeCornerRadius, Converter={StaticResource KeepLeftCorners}}"
+							 Theme="{StaticResource WindowTabItem}" TabIndex="4" BorderThickness="0" 
+							 Tag="{StaticResource SAMM.Icons.Gear}">
 						<ScrollViewer AllowAutoHide="True">
-							<Grid RowDefinitions="2,*">
-								<Rectangle Grid.Row="0" Fill="{DynamicResource ADVTheme.Brush.Highlight.Base}" Height="2" VerticalAlignment="Top"/>
-								<Grid Grid.Row="1" Margin="10">
-									<!-- Place Tab content here. -->
-								</Grid>
-							</Grid>
-						</ScrollViewer>
-					</TabItem>
-
-					<TabItem Grid.Column="4" Header="{DynamicResource MainWindow.Settings}" Theme="{StaticResource WindowTabItem}" TabIndex="4" BorderThickness="0" Tag="{StaticResource SAMM.Icons.Gear}">
-						<ScrollViewer AllowAutoHide="True">
-							<Grid RowDefinitions="2,*">
-								<Rectangle Grid.Row="0" Fill="{DynamicResource ADVTheme.Brush.Highlight.Base}" Height="2" VerticalAlignment="Top"/>
+							<Border BorderBrush="{DynamicResource ADVTheme.Brush.Highlight.Base}" BorderThickness="2,0,0,0" Margin="-6,0,0,0">
 								<Grid Grid.Row="1" Margin="10">
 									<Grid RowDefinitions="Auto,Auto,Auto" Margin="10" RowSpacing="5">
 										<advcontrols:GroupBox Header="{DynamicResource MainWindow.Settings.AppSettingsHeader}">
@@ -226,7 +263,7 @@
 										</advcontrols:GroupBox>
 									</Grid>
 								</Grid>
-							</Grid>
+							</Border>
 						</ScrollViewer>
 					</TabItem>
 				</TabControl>

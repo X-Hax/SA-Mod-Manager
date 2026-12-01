@@ -1,14 +1,10 @@
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
 using DialogHostAvalonia;
 using SAMM.App.Controls.Dialogs;
 using SAMM.App.Models;
-using SAMM.Configuration;
 using SAMM.Configuration.Mods;
 using SAMM.Utilities;
 using System;
-using System.Threading.Tasks;
 
 namespace SAMM.App.Views;
 
@@ -89,14 +85,24 @@ public partial class MainWindow : Window
 
 	private MainWindowViewModel ViewModel { get { return (MainWindowViewModel)DataContext; } }
 
-	private void DataGridTemplateColumn_HeaderPointerPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+	private void ModList_Unsort(object? sender, Avalonia.Input.PointerPressedEventArgs e)
 	{
 		ModList.CollectionView.SortDescriptions.Clear();
+	}
+
+	private void CodeList_Unsort(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+	{
+		CodeList.CollectionView.SortDescriptions.Clear();
 	}
 
 	private void GameSelectionChanged(object? sender, Avalonia.Controls.SelectionChangedEventArgs e)
 	{
 		ViewModel.Load();
+		foreach (var column in CodeList.Columns)
+		{
+			if (column.Header != null)
+				column.Width = new DataGridLength(1, DataGridLengthUnitType.Star);
+		}
 	}
 
 	private void OpenModConfigDialog(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

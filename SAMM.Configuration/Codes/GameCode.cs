@@ -101,6 +101,18 @@ namespace SAMM.Configuration.Codes
 			set => RaiseAndSetIfChanged(ref isChecked, value);
 		}
 
+		private string group = string.Empty;
+
+		/// <summary>
+		/// Callback reference to the source of the code. 
+		/// </summary>
+		[JsonIgnore]
+		public string Group
+		{
+			get => group;
+			set => RaiseAndSetIfChanged(ref group, value);
+		}
+
 		public GameCode() { }
 	}
 }

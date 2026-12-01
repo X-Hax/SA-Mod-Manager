@@ -1,4 +1,5 @@
-﻿using DynamicData;
+﻿using Avalonia;
+using DynamicData;
 using ReactiveUI;
 using SAMM.Configuration;
 using SAMM.Configuration.Codes;
@@ -92,12 +93,14 @@ namespace SAMM.App.Models
 			set { this.RaiseAndSetIfChanged(ref modEntries, value); }
 		}
 
-		private GameCodeManager codeManager = null;
-		public GameCodeManager? CodeManager
+		private GameCodeManager codeManager = new GameCodeManager();
+		public GameCodeManager CodeManager
 		{
 			get => codeManager;
 			set => this.RaiseAndSetIfChanged(ref codeManager, value);
 		}
+
+		public CornerRadius ThemeCornerRadius => App.GetResource<CornerRadius>("ADVTheme.CornerRadius");
 
 		private string CurrentUserProfilePath { get { return Path.Combine(GameConfig.ProfilesPath, UserProfiles.CurrentProfile.Filename); } }
 
@@ -227,7 +230,7 @@ namespace SAMM.App.Models
 
 			if (GameSettings != null && CodeManager != null)
 			{
-				foreach (var entry in CodeManager.GameCodes)
+				foreach (var entry in CodeManager.GameCodeFiles)
 				{
 					foreach (GameCode code in entry.Value.Codes)
 					{
@@ -266,7 +269,7 @@ namespace SAMM.App.Models
 				GameSettings.ModsList.Add(entry.Key);
 			}
 
-			foreach (var entry in CodeManager.GameCodes)
+			foreach (var entry in CodeManager.GameCodeFiles)
 			{
 				foreach (GameCode code in entry.Value.Codes.Where((x) => x.IsChecked == true).ToList())
 					GameSettings.EnabledCodes.Add(code.NameTag);

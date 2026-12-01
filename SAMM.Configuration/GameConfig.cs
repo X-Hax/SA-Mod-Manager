@@ -65,6 +65,8 @@ namespace SAMM.Configuration
 
 		public bool HideConfigDebug { get; set; } = false;
 
+		public bool HideCodeSource { get; set; } = false;
+
 		#endregion
 
 		public GameConfig() { }
@@ -192,7 +194,8 @@ namespace SAMM.Configuration
 					OneClickProtocol = "",
 					HideConfig = true,
 					HideTestSpawn = true,
-					CompileCodes = false
+					CompileCodes = false,
+					HideCodeSource = true
 				}
 			}
 		};

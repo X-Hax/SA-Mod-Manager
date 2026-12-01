@@ -9,11 +9,30 @@ namespace SAMM.Configuration.Codes
 {
 	public class GameCodeManager : NotifyObject
 	{
-		private Dictionary<string, GameCodeFile> gameCodes = new Dictionary<string, GameCodeFile>();
-		public Dictionary<string, GameCodeFile> GameCodes
+		private Dictionary<string, GameCodeFile> gameCodeFiles = new Dictionary<string, GameCodeFile>();
+		public Dictionary<string, GameCodeFile> GameCodeFiles
 		{
-			get => gameCodes;
-			set => RaiseAndSetIfChanged(ref gameCodes, value);
+			get => gameCodeFiles;
+			set => RaiseAndSetIfChanged(ref gameCodeFiles, value);
+		}
+
+		public ObservableCollection<GameCode> LoaderCodes 
+		{ 
+			get
+			{
+				ObservableCollection<GameCode> codes = new ObservableCollection<GameCode>();
+
+				foreach (var file in GameCodeFiles)
+				{
+					foreach (GameCode code in file.Value.Codes)
+					{
+						code.Group = file.Key;
+						codes.Add(code);
+					}
+				}
+
+				return codes;
+			}
 		}
 
 		private void WriteCodeData(string filepath, GameCodeFile file)
@@ -23,7 +42,7 @@ namespace SAMM.Configuration.Codes
 				using FileStream fs = File.Create(filepath);
 				using BinaryWriter bw = new(fs, Encoding.ASCII);
 				bw.Write(['c', 'o', 'd', 'e', 'v', '5']);
-				bw.Write(GameCodes.Count);
+				bw.Write(GameCodeFiles.Count);
 				file.WriteCodeData(bw);
 				bw.Write(byte.MaxValue);
 			}
@@ -41,7 +60,7 @@ namespace SAMM.Configuration.Codes
 			GameCodeFile codeFile = new GameCodeFile();
 			GameCodeFile patchFile = new GameCodeFile();
 
-			foreach (var entry in GameCodes.Values)
+			foreach (var entry in GameCodeFiles.Values)
 			{
 				foreach (GameCode code in entry.Codes)
 				{
@@ -104,7 +123,7 @@ namespace SAMM.Configuration.Codes
 				// Load the base cheat codes.
 				string codeFile = ValidateCodeFilePath(filepath, "Codes");
 				if (File.Exists(codeFile))
-					codeManager.GameCodes.Add("Loader Codes", GameCodeFile.FromFile(codeFile));
+					codeManager.GameCodeFiles.Add("Loader Code", GameCodeFile.FromFile(codeFile));
 				else
 					Logger.Log($"{codeFile} does not exist. No native cheat codes added.");
 
@@ -118,7 +137,7 @@ namespace SAMM.Configuration.Codes
 							string filename = Path.GetFileNameWithoutExtension(entry.ModInfo.Codes);
 							string modcodepath = Path.Combine(filepath, "..", entry.Key);
 							string modCodeFile = ValidateCodeFilePath(modcodepath, filename);
-							codeManager.GameCodes.Add(entry.ModInfo.Name, GameCodeFile.FromFile(modCodeFile));
+							codeManager.GameCodeFiles.Add(entry.ModInfo.Name, GameCodeFile.FromFile(modCodeFile));
 						}
 					}
 				}

@@ -11,17 +11,10 @@
 			<ControlTemplate>
 				<Border Name="PART_ElementControl" Padding="{TemplateBinding Padding}"
 						Background="{DynamicResource ADVTheme.Brush.Background.Base}"
-						BorderBrush="Transparent" CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource TabItemCorners}}"
+						BorderBrush="Transparent" CornerRadius="{TemplateBinding CornerRadius}"
 						BorderThickness="0">
-					<Grid ColumnDefinitions="24,10,*" HorizontalAlignment="Center">
+					<Grid Width="24" HorizontalAlignment="Center">
 						<Path Name="PART_TabIcon" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding BorderBrush}" Fill="{DynamicResource ADVTheme.Brush.Foreground.Base}" StrokeThickness="{TemplateBinding BorderThickness}" StrokeJoin="Round" StrokeLineCap="Round"/>
-						<ContentPresenter Grid.Column="2" Name="PART_ContentPresenter"
-									  FontSize="{TemplateBinding FontSize, Converter={StaticResource MainTabFontSize}}"
-									  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-									  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-									  Content="{TemplateBinding Header}"
-									  ContentTemplate="{TemplateBinding HeaderTemplate}"
-									  RecognizesAccessKey="True" />
 					</Grid>
 				</Border>
 			</ControlTemplate>
