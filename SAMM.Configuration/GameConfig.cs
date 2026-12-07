@@ -74,7 +74,11 @@ namespace SAMM.Configuration
 		#region Functions
 		public void LaunchGame(string customExecutable = "", string cmds = "")
 		{
-			string gameExecutablePath = Path.Combine(GameDirectory, GameExecutable);
+			string gameExecutablePath = string.Empty;
+			if (!string.IsNullOrEmpty(customExecutable))
+				gameExecutablePath = customExecutable;
+			else
+				gameExecutablePath = Path.Combine(GameDirectory, GameExecutable);
 
 			ProcessStartInfo processStartInfo = new ProcessStartInfo()
 			{

@@ -79,6 +79,7 @@ namespace SAMM.Configuration.Mods
 					if (ModInfo == null)
 						return;
 
+					if (string.IsNullOrEmpty(ModInfo.Category)) ModInfo.Category = "Uncategorized";
 					Directory = Path.GetDirectoryName(modPath);
 					HasConfig = File.Exists(Path.Combine(Directory, "configschema.xml"));
 				}
@@ -137,6 +138,21 @@ namespace SAMM.Configuration.Mods
 			}
 
 			return dict;
+		}
+
+		public static string GetCustomExecutable(IEnumerable<ModEntry> entries)
+		{
+			string path = string.Empty;
+
+			foreach (var entry in entries.Where((x) => x.IsEnabled == true).ToList())
+			{
+				if (!string.IsNullOrEmpty(entry.ModInfo.EXEFile))
+				{
+					path = Path.Combine(entry.Directory, entry.ModInfo.EXEFile);
+				}
+			}
+
+			return path;
 		}
 
 		#endregion

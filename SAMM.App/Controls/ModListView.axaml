@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 xmlns:models="clr-namespace:SAMM.App.Models;assembly=SAMM.App"
+			 xmlns:mod="clr-namespace:SAMM.Configuration.Mods;assembly=SAMM.Configuration"
+			 x:DataType="models:ModListViewModel"
+             x:Class="SAMM.App.Controls.ModListView"
+			 xmlns:behaviors="clr-namespace:SAMM.App.Behaviors;assembly=SAMM.App"
+			 xmlns:i="using:Avalonia.Xaml.Interactivity"
+			 xmlns:sammconverters="clr-namespace:SAMM.App.Converters;assembly=SAMM.App"
+			 x:Name="Root">
+	<UserControl.Resources>
+		<SolidColorBrush x:Key="DropIndicatorBrush" Color="{DynamicResource ADVTheme.Palette.Highlight.Base}"/>
+		<sammconverters:DataGridCellBackgroundConverter x:Key="BackgroundPicker"/>
+	</UserControl.Resources>
+	<Border CornerRadius="{DynamicResource ADVTheme.CornerRadius}" BorderThickness="2"
+			BorderBrush="{DynamicResource ADVTheme.Brush.Border.Base}" Background="{DynamicResource ADVTheme.Brush.Background.Base}">
+		<ScrollViewer AllowAutoHide="True">
+			<Grid ColumnDefinitions="*,Auto" Margin="5">
+				<ItemsControl x:Name="ItemControl" Grid.Column="0" ItemsSource="{Binding #Root.ModEntries}">
+					<i:Interaction.Behaviors>
+						<behaviors:ItemsControlDragDrop MinimumDragDistance="6"/>
+					</i:Interaction.Behaviors>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate DataType="mod:ModEntry">
+							<Border x:Name="ItemBase" Background="{DynamicResource ADVTheme.Brush.Controls.Base}"
+									CornerRadius="{DynamicResource ADVTheme.CornerRadius}" Height="50" Margin="5">
+								<Border.Styles>
+									<Style Selector="Border:pointerover">
+										<Setter Property="Background" Value="{DynamicResource ADVTheme.Brush.Controls.Light}"/>
+									</Style>
+								</Border.Styles>
+								<Grid Margin="2" ColumnDefinitions="Auto,*,300,100,100,Auto">
+									<ToggleSwitch Grid.Column="0" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+									<TextBlock Grid.Column="1" Text="{Binding ModInfo.Name}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+									<TextBlock Grid.Column="2" Text="{Binding ModInfo.Author}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+									<TextBlock Grid.Column="3" Text="{Binding ModInfo.Version}" VerticalAlignment="Center"/>
+									<TextBlock Grid.Column="4" Text="{Binding ModInfo.Category}" VerticalAlignment="Center"/>
+									<Button x:Name="ConfigMod" Click="OpenModConfigDialog" Grid.Column="5" Width="30" Height="30" Margin="0,0,5,0" IsEnabled="{Binding HasConfig}" ToolTip.Tip="{DynamicResource MainWindow.Mods.ConfigureMod.ToolTip}">
+										<Path Data="{StaticResource ADVTheme.Icon.Settings}" Fill="{DynamicResource ADVTheme.Brush.Gray.Base}"/>
+									</Button>
+								</Grid>
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</Grid>
+		</ScrollViewer>
+	</Border>
+</UserControl>

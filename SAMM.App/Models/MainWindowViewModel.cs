@@ -121,7 +121,7 @@ namespace SAMM.App.Models
 		/// If <paramref name="clearEntries"/> is true, it will ensure the list is cleared prior to loading.
 		/// </summary>
 		/// <param name="clearEntries"></param>
-		private void LoadModEntries(bool clearEntries = true)
+		public void LoadModEntries(bool clearEntries = true)
 		{
 			if (clearEntries && ModEntries.Count > 0)
 				ModEntries.Clear();

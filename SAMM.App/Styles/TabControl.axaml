@@ -7,6 +7,7 @@
 	<!-- Tab Control used for the main tabs in the MainWindow -->
 	<ControlTheme x:Key="MainWindowTabControl"
 				  TargetType="TabControl">
+		<Setter Property="Background" Value="{DynamicResource ADVTheme.Brush.Controls.Dark}"/>
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border Padding="{TemplateBinding Padding}"

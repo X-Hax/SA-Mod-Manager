@@ -1,10 +1,12 @@
 using Avalonia.Controls;
 using DialogHostAvalonia;
+using SAMM.App.Controls;
 using SAMM.App.Controls.Dialogs;
 using SAMM.App.Models;
 using SAMM.Configuration.Mods;
 using SAMM.Utilities;
 using System;
+using System.Threading.Tasks;
 
 namespace SAMM.App.Views;
 
@@ -14,9 +16,9 @@ public partial class MainWindow : Window
 	{
 		get
 		{
-			if (ModList != null)
-				return (ModEntry)ModList.SelectedItem;
-			else
+			//if (ModList != null)
+			//	return (ModEntry)ModList.SelectedItem;
+			//else
 				return null;
 		}
 	}
@@ -85,11 +87,6 @@ public partial class MainWindow : Window
 
 	private MainWindowViewModel ViewModel { get { return (MainWindowViewModel)DataContext; } }
 
-	private void ModList_Unsort(object? sender, Avalonia.Input.PointerPressedEventArgs e)
-	{
-		ModList.CollectionView.SortDescriptions.Clear();
-	}
-
 	private void CodeList_Unsort(object? sender, Avalonia.Input.PointerPressedEventArgs e)
 	{
 		CodeList.CollectionView.SortDescriptions.Clear();
@@ -105,12 +102,6 @@ public partial class MainWindow : Window
 		}
 	}
 
-	private void OpenModConfigDialog(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-	{
-		if (selectedMod != null)
-			ShowDialog(new ModConfigDialog(selectedMod));
-	}
-
 	private void Window_Closing(object? sender, Avalonia.Controls.WindowClosingEventArgs e)
 	{
 		ViewModel.SaveManagerSettings();
@@ -121,4 +112,24 @@ public partial class MainWindow : Window
 		if (ViewModel.UserProfiles != null)
 			ShowDialog(new ProfileManagerDialog(ViewModel.UserProfiles, ViewModel.GameConfig.ProfilesPath));
 	}
+
+	#region Button Presses
+	private void SaveClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+	{
+		ViewModel.SaveManagerSettings();
+		ViewModel.SaveGameSettings();
+
+		ViewModel.LoadModEntries();
+	}
+
+	private void SaveAndPlay(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+	{
+		SaveClick(sender, e);
+
+		string customExecutable = ModEntry.GetCustomExecutable(ViewModel.ModEntries);
+
+		ViewModel.GameConfig.LaunchGame(customExecutable);
+	}
+
+	#endregion
 }
