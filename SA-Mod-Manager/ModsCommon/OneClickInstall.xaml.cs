@@ -152,7 +152,7 @@ namespace SAModManager
             if (string.IsNullOrEmpty((uri)))
                 return;
 
-            //check if the user has a different selected game than the one they are trying to download a mod for 
+            //check if the user has a different selected game than the one they are trying to download a mod for
             foreach (var game in GamesInstall.GetSupportedGames())
             {
 
@@ -170,38 +170,80 @@ namespace SAModManager
             }
         }
 
-        private async Task HandleUri(string uri)
+        private static (Uri, Dictionary<string, string>) ParseUri(string payload)
         {
-
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            BringIntoView();
-            
-            Activate();
-
-            if (App.CurrentGame is null || string.IsNullOrEmpty(App.CurrentGame?.gameDirectory))
-                return;
-
-            Logger.Log("One Click install init...");
-            
-            Logger.Log("Current Game " + App.CurrentGame.gameName);
-
-            App.CancelUpdate = true;
-            this.uriTemp = uri;
-            UpdateModPath(uriTemp);
-
-            string oneClickName = App.CurrentGame.oneClickName + ":";
-
-            string[] split = uri[oneClickName.Length..].Split(',');
-            OpenGB.IsEnabled = false;
-            ButtonDownload.IsEnabled = false;
-
-            url = new Uri(split[0]);
-            fields = new Dictionary<string, string>(split.Length - 1);
+            string[] split = payload.Split(',');
+            var url = new Uri(split[0]);
+            var fields = new Dictionary<string, string>(split.Length - 1);
             for (int i = 1; i < split.Length; i++)
             {
                 int ind = split[i].IndexOf(':');
                 fields.Add(split[i].Substring(0, ind).ToLowerInvariant(), split[i].Substring(ind + 1));
             }
+
+            return (url, fields);
+        }
+
+        internal static bool TryParseLinuxUri(string uri, out Uri link, out Dictionary<string, string> metadata)
+        {
+            try
+            {
+                (link, metadata) = ParseUri(uri[(uri.IndexOf(':') + 1)..]);
+                if (link.Scheme != Uri.UriSchemeHttp && link.Scheme != Uri.UriSchemeHttps)
+                    return false;
+
+                return metadata.ContainsKey("gb_itemtype") && metadata.TryGetValue("gb_itemid", out string id)
+                    ? long.TryParse(id, out _)
+                    : metadata.ContainsKey("name") && metadata.ContainsKey("author");
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentException)
+            {
+                link = null;
+                metadata = null;
+            }
+
+            return false;
+        }
+
+        private async Task HandleUri(string uri)
+        {
+
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            BringIntoView();
+            Activate();
+
+            if (App.isLinux)
+            {
+                // Validate before switching games, as a switch saves the user's selection.
+                if (!TryParseLinuxUri(uri, out var link, out var metadata))
+                {
+                    new MessageWindow(Lang.GetString("MessageWindow.Errors.URIParseFail.Title"), Lang.GetString("MessageWindow.Errors.URIParseFail0"),
+                        MessageWindow.WindowType.IconMessage, MessageWindow.Icons.Error).ShowDialog();
+                    return;
+                }
+
+                if (!LinuxOneClick.SelectGame(uri))
+                    return;
+
+                url = link;
+                fields = metadata;
+            }
+            else if (App.CurrentGame is null || string.IsNullOrEmpty(App.CurrentGame?.gameDirectory))
+                return;
+
+            Logger.Log("One Click install init...");
+            Logger.Log("Current Game " + App.CurrentGame.gameName);
+
+            App.CancelUpdate = true;
+            this.uriTemp = uri;
+            if (!App.isLinux)
+                UpdateModPath(uriTemp);
+
+            OpenGB.IsEnabled = false;
+            ButtonDownload.IsEnabled = false;
+
+            if (!App.isLinux)
+                (url, fields) = ParseUri(uri[(App.CurrentGame.oneClickName + ":").Length..]);
 
             if (fields.ContainsKey("gb_itemtype") && fields.ContainsKey("gb_itemid"))
             {
@@ -295,7 +337,14 @@ namespace SAModManager
 
             bool retry = false;
             App.CancelUpdate = false;
-            UpdateModPath(this.uriTemp);
+            if (App.isLinux)
+            {
+                if (!LinuxOneClick.SelectGame(uriTemp))
+                    return;
+            }
+            else
+                UpdateModPath(this.uriTemp);
+
             this.updatePath = Path.GetFullPath(Path.Combine(App.CurrentGame.modDirectory, ".updates"));
             Logger.Log("Downloading One click install mod...");
             Logger.Log("Current Mod Install Path: " + updatePath);

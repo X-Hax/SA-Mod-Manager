@@ -8,11 +8,33 @@ namespace SAModManager
     public static class Flatpak
     {
         private static readonly string[] flatpakBinaries = { "/usr/bin/flatpak", "/usr/local/bin/flatpak" };
-        private const string flatpakSpawn = "Z:/usr/bin/flatpak-spawn"; // for flatpak wine
+        private const string flatpakSpawn = @"\\?\unix\usr\bin\flatpak-spawn"; // for flatpak wine
+        private const string flatpakInfo = @"\\?\unix\.flatpak-info";
 
         public static bool IsWineSandboxed()
         {
-            return App.isLinux && File.Exists("Z:/.flatpak-info");
+            return App.isLinux && File.Exists(flatpakInfo);
+        }
+
+        internal static bool HasWritableDesktopMounts(string dataHome, string configHome, out bool canInstallIcon)
+        {
+            string info = new[] { flatpakInfo, @"\\?\unix\run\parent\.flatpak-info" }.FirstOrDefault(File.Exists);
+            string grants = info == null ? null : File.ReadLines(info).FirstOrDefault(line => line.StartsWith("filesystems="));
+            var exports = grants?["filesystems=".Length..].Split(';').Select(grant => grant.Split(':')[0]);
+            var mounts = File.ReadLines(@"\\?\unix\proc\self\mountinfo")
+                .Select(line => line.Split(' ', 7))
+                .Select(fields => (Path: fields[4].Replace(@"\040", " ").Replace(@"\011", "\t").Replace(@"\134", @"\"),
+                    Writable: fields[5].StartsWith("rw,") || fields[5] == "rw"))
+                .OrderByDescending(m => m.Path.Length).ToArray();
+
+            bool IsWritable(string path, string parent = null)
+            {
+                var mount = mounts.FirstOrDefault(m => path == m.Path || path.StartsWith(m.Path + "/", StringComparison.Ordinal));
+                return mount.Writable && (mount.Path == path || mount.Path == parent || exports?.Contains(mount.Path) == true);
+            }
+
+            canInstallIcon = IsWritable(dataHome + "/icons", dataHome);
+            return IsWritable(configHome) && IsWritable(dataHome + "/applications", dataHome);
         }
 
         public static string GetHostHomeDirectory()

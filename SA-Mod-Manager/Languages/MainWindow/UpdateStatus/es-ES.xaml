@@ -10,6 +10,9 @@
     <system:String x:Key="UpdateStatus.ChkPatchesUpdates">Checking for Patches Updates...</system:String>
     <system:String x:Key="UpdateStatus.ChkManagerUpdateFail">Error al actualizar el SA Mod Manager</system:String>
     <system:String x:Key="UpdateStatus.ChkLoaderUpdateFail">Error al actualizar el Mod Loader</system:String>
+    <system:String x:Key="UpdateStatus.OneClickFlatpak">1-Clic no tiene acceso a las carpetas de XDG</system:String>
+    <system:String x:Key="UpdateStatus.OneClickPrivateHome">1-Clic no tiene acceso a tu carpeta personal</system:String>
+    <system:String x:Key="UpdateStatus.OneClickFailed">Error al registrar el instalador 1-Clic</system:String>
     <!-- '{0}' will be used to display the name of the mod, ex: "Checking for Super Sonic Mod Update..."-->
     <system:String x:Key="UpdateStatus.ChkCurModUpdate">Buscando Actualizaciones para el Mod {0}...</system:String>
     <system:String x:Key="UpdateStatus.ModUpdateFail">Error al actualizar el Mod {0}</system:String>
