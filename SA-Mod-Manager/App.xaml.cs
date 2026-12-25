@@ -31,7 +31,7 @@ namespace SAModManager
     /// <summary>
     /// Interaction logic for App.xaml
     /// </summary>
-    /// 
+    ///
 
     public partial class App : Application
     {
@@ -75,7 +75,7 @@ namespace SAModManager
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
-        /// 
+        ///
         protected override async void OnStartup(StartupEventArgs e)
         {
             Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -321,12 +321,13 @@ namespace SAModManager
             {
 
                 List<string> uris = args
-                .Where(x => x.Length > game?.oneClickName.Length && x.StartsWith(game?.oneClickName + ":", StringComparison.Ordinal))
+                .Where(x => isLinux ? LinuxOneClick.Matches(game, x)
+                    : x.Length > game?.oneClickName.Length && x.StartsWith(game?.oneClickName + ":", StringComparison.Ordinal))
                 .ToList();
 
                 if (uris.Count > 0)
                 {
-                    if (game != App.CurrentGame)
+                    if (game != App.CurrentGame && (!isLinux || LinuxOneClick.ShouldSelectOnStartup(game, uris, alreadyRunning)))
                     {
                         App.CurrentGame = game;
                     }
@@ -800,6 +801,12 @@ namespace SAModManager
             {
                 if (Util.IsStringValid(App.CurrentGame.oneClickName))
                 {
+                    if (isLinux)
+                    {
+                        await LinuxOneClick.Register((MainWindow)Current.MainWindow);
+                        return;
+                    }
+
                     string execPath = Environment.ProcessPath;
                     string clickName = App.CurrentGame.oneClickName;
                     await Process.Start(new ProcessStartInfo(execPath, $"urlhandler \"{clickName}\"") { UseShellExecute = true }).WaitForExitAsync();

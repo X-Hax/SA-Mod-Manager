@@ -11,6 +11,7 @@ using System.IO.Compression;
 using Microsoft.Win32;
 using System.Security.Principal;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using NetCoreInstallChecker.Structs.Config;
 using NetCoreInstallChecker;
 using NetCoreInstallChecker.Structs.Config.Enum;
@@ -870,10 +871,68 @@ namespace SAModManager
             }
         }
 
+        [DllImport("kernel32.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern IntPtr wine_get_unix_file_name(string path);
+
+        /// <summary>
+        /// Asks Wine to convert a Windows path to a Linux path.
+        /// Copies the UTF-8 string from the returned pointer, then frees the buffer.
+        /// </summary>
+        public static void AdjustPathForWindows(ref string path)
+        {
+            if (path?.StartsWith('/') == true)
+                return;
+
+            if (string.IsNullOrEmpty(path))
+                throw new IOException("Could not determine the current Wine path.");
+
+            // Wine also supplies NT paths such as \??\C:\... in its environment.
+            IntPtr name = wine_get_unix_file_name(path.Replace(@"\??\", @"\\?\"));
+            if (name == IntPtr.Zero)
+                throw new IOException($"Wine could not resolve {path}.");
+
+            try
+            {
+                path = Marshal.PtrToStringUTF8(name);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(name);
+            }
+        }
+
+        /// <summary>
+        /// Converts a Linux path to a Windows path for Wine, the reverse of <see cref="AdjustPathForWindows"/>.
+        /// </summary>
         public static void AdjustPathForLinux(ref string s)
         {
             if (App.isLinux && s.StartsWith("/"))
-                s = $"Z:{s}";
+                s = @"\\?\unix" + s.Replace('/', '\\');
+        }
+
+        /// <summary>
+        /// Checks whether a file exists at the given Linux path using Wine.
+        /// </summary>
+        public static bool LinuxFileExists(string path)
+        {
+            Util.AdjustPathForLinux(ref path);
+            return File.Exists(path);
+        }
+
+        /// <summary>
+        /// Returns the configured XDG directory.
+        /// Falls back to the default path in the user's home directory.
+        /// </summary>
+        public static string XdgHome(string variable, string fallback, bool sandboxed)
+        {
+            // Wine prefixes XDG variables and Flatpak redirects them to private directories.
+            string path = Environment.GetEnvironmentVariable((sandboxed ? "HOST_" : "WINE_HOST_") + variable);
+            if (path?.StartsWith('/') == true)
+                return path.TrimEnd('/');
+
+            path = Environment.GetEnvironmentVariable("WINEHOMEDIR");
+            Util.AdjustPathForWindows(ref path);
+            return path + fallback;
         }
 
         public static bool IsStringValid(string str)
