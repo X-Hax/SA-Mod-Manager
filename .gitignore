@@ -200,3 +200,6 @@ SADXModLoader/git_version.h
 
 # JetBrains IDEs (Rider)
 .idea/
+
+# VSCode
+.vscode/

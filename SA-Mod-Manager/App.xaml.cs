@@ -145,7 +145,10 @@ namespace SAModManager
             }
 
             if (isLinux)
+            {
                 ManagerSettings.UseSoftwareRendering = true;
+                LinuxOneClick.UpdateDesktopFile();
+            }
 
             if (ManagerSettings.UseSoftwareRendering)
 			    RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;

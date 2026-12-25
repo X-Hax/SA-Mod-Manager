@@ -935,6 +935,18 @@ namespace SAModManager
             return path + fallback;
         }
 
+        public static string XdgFilePath(string directory, string name)
+        {
+            string path = Path.Combine(directory, name);
+            string unixPath = path;
+            Util.AdjustPathForWindows(ref unixPath);
+            Util.AdjustPathForWindows(ref directory);
+            if (unixPath != directory + "/" + name)
+                throw new IOException($"Unable to update {name}.");
+
+            return path;
+        }
+
         public static bool IsStringValid(string str)
         {
             return !string.IsNullOrEmpty(str) && !string.IsNullOrWhiteSpace(str);

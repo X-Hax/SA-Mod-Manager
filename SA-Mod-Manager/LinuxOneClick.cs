@@ -6,11 +6,12 @@ using System.IO;
 using System.Linq;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace SAModManager
 {
-    internal static class LinuxOneClick
+    internal static partial class LinuxOneClick
     {
         private const string desktopId = "sa-mod-manager";
         private const string desktopFile = desktopId + ".desktop";
@@ -132,17 +133,45 @@ namespace SAModManager
 
         private static string EnsureXdgFileExists(string directory, string name)
         {
-            string path = Path.Combine(directory, name);
-            string unixPath = path;
-            Util.AdjustPathForWindows(ref unixPath);
-            Util.AdjustPathForWindows(ref directory);
-            if (unixPath != directory + "/" + name)
-                throw new IOException($"Cannot safely update {name} through a symlink.");
-
+            string path = Util.XdgFilePath(directory, name);
             if (!File.Exists(path))
                 File.Open(path, FileMode.CreateNew).Dispose();
 
             return path;
+        }
+
+        [GeneratedRegex(@"(?m)^Exec=[^\r\n]*")]
+        private static partial Regex DesktopExecRegex();
+
+        /// <summary>
+        /// Checks if a .desktop file for the SA Mod Manager already exists on startup.
+        /// If it does, then determines whether or not the Exec line must be updated
+        /// based on current environment since proton version can change/update etc.
+        /// </summary>
+        public static void UpdateDesktopFile()
+        {
+            try
+            {
+                string flatpakId = Environment.GetEnvironmentVariable("FLATPAK_ID");
+                bool sandboxed = flatpakId != null || Flatpak.IsWineSandboxed();
+                if (sandboxed && flatpakId == null)
+                    return;
+
+                string applications = Util.XdgHome("XDG_DATA_HOME", "/.local/share", sandboxed) + "/applications";
+                Util.AdjustPathForLinux(ref applications);
+                if (!File.Exists(Path.Combine(applications, desktopFile)))
+                    return;
+
+                string file = Util.XdgFilePath(applications, desktopFile);
+                string previous = File.ReadAllText(file);
+                string updated = DesktopExecRegex().Replace(previous, _ => "Exec=" + LaunchCommand(flatpakId), 1);
+                if (updated != previous)
+                    File.WriteAllText(file, updated);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Linux one-click launch command update failed: " + ex.Message);
+            }
         }
 
         /// <summary>
