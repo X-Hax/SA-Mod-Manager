@@ -880,7 +880,7 @@ namespace SAModManager
         /// </summary>
         public static void AdjustPathForWindows(ref string path)
         {
-            if (path?.StartsWith('/') == true)
+            if (!App.isLinux || path?.StartsWith('/') == true)
                 return;
 
             if (string.IsNullOrEmpty(path))
