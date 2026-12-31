@@ -11,6 +11,9 @@
   <system:String x:Key="UpdateStatus.ChkPatchesUpdates">正在检查补丁更新……</system:String>
   <system:String x:Key="UpdateStatus.ChkManagerUpdateFail">更新 SA 模组管理器失败</system:String>
   <system:String x:Key="UpdateStatus.ChkLoaderUpdateFail">更新模组加载器失败</system:String>
+  <system:String x:Key="UpdateStatus.OneClickFlatpak">One-click install can't access XDG folders</system:String>
+  <system:String x:Key="UpdateStatus.OneClickPrivateHome">One-click install can't access Home</system:String>
+  <system:String x:Key="UpdateStatus.OneClickFailed">One-click install registration failed</system:String>
   <!-- '{0}' will be used to display the name of the mod, ex: "Checking for Super Sonic Mod Update..."-->
   <system:String x:Key="UpdateStatus.ChkCurModUpdate">正在检查 {0} 模组更新……</system:String>
   <system:String x:Key="UpdateStatus.ModUpdateFail">更新 {0} 模组失败</system:String>
