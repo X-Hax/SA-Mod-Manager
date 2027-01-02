@@ -2768,8 +2768,10 @@ namespace SAModManager
         private async Task ForceInstallLoader()
         {
             if (App.CurrentGame?.loader?.nativeLoader == true)
+            {
+                await App.EnableOneClickInstall(); //we still want to enable one click install for native loaders
                 return;
-
+            }
             UpdateManagerStatusText(Lang.GetString("UpdateStatus.InstallLoader"));
             UIHelper.DisableButton(ref SaveAndPlayButton);
             UIHelper.DisableButton(ref btnInstallLoader);
@@ -3049,7 +3051,7 @@ namespace SAModManager
                     Save();
                     SetBindings();
 #if !DEBUG
-                    if (File.Exists(App.CurrentGame?.loader?.mlverPath) == false || App.isVanillaTransition && App.CurrentGame?.loader?.installed == false)
+                    if (App.CurrentGame?.loader.nativeLoader == false && (File.Exists(App.CurrentGame?.loader?.mlverPath) == false || App.isVanillaTransition && App.CurrentGame?.loader?.installed == false))
                         await FirstBootInstallLoader();
 #endif
 

@@ -149,6 +149,10 @@ namespace SAModManager
                 ManagerSettings.UseSoftwareRendering = true;
                 LinuxOneClick.UpdateDesktopFile();
             }
+            else
+            {
+                App.ResetOneClickInstall();
+            }
 
             if (ManagerSettings.UseSoftwareRendering)
 			    RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
@@ -282,6 +286,30 @@ namespace SAModManager
                 ThemeList = themes;
         }
 
+        private static void RegisterOneClick(string clickName)
+        {
+            try
+            {
+                using var hkcu = Microsoft.Win32.Registry.CurrentUser;
+
+                using var key = hkcu.CreateSubKey("Software\\Classes\\" + clickName);
+                key.SetValue(null, "URL:SA Mod Manager Protocol");
+                key.SetValue("URL Protocol", string.Empty);
+                using (var k2 = key.CreateSubKey("DefaultIcon"))
+                    k2.SetValue(null, Environment.ProcessPath + ",1");
+                using var k3 = key.CreateSubKey("shell");
+                using var k4 = k3.CreateSubKey("open");
+                using var k5 = k4.CreateSubKey("command");
+                k5.SetValue(null, $"\"{Environment.ProcessPath}\" \"%1\"");
+                key.Close();
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error occurred while registering one-click handler for {clickName}: {ex.Message}");
+            }
+        }
+
         private static bool CheckinstallURLHandler(string[] args)
         {
             int index = 0;
@@ -292,18 +320,7 @@ namespace SAModManager
                 {
                     if (index + 1 < args.Length)
                     {
-                        using var hkcu = Microsoft.Win32.Registry.CurrentUser;
-
-                        using var key = hkcu.CreateSubKey("Software\\Classes\\" + args[index + 1]);
-                        key.SetValue(null, "URL:SA Mod Manager Protocol");
-                        key.SetValue("URL Protocol", string.Empty);
-                        using (var k2 = key.CreateSubKey("DefaultIcon"))
-                            k2.SetValue(null, Environment.ProcessPath + ",1");
-                        using var k3 = key.CreateSubKey("shell");
-                        using var k4 = k3.CreateSubKey("open");
-                        using var k5 = k4.CreateSubKey("command");
-                        k5.SetValue(null, $"\"{Environment.ProcessPath}\" \"%1\"");
-                        key.Close();
+                        RegisterOneClick(args[index + 1]);
                         return true;
                     }
                 }
@@ -818,6 +835,29 @@ namespace SAModManager
             catch
             { }
         }
+
+        //this is used to re set the one click install if the exe path is no longer correct (like if the Manager was moved).
+        private static void ResetOneClickInstall()
+        {
+            foreach (var game in GamesList.Where(game => Util.IsStringValid(game.oneClickName)))
+            {
+                try
+                {
+                    using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey($@"Software\Classes\{game.oneClickName}\shell\open\command");
+                    string[] keyParts = key?.GetValue(null)?.ToString()?.Split('"');
+                    string exePath = keyParts?.Length > 1 ? keyParts[1] : null;
+
+                    if (!File.Exists(exePath))
+                        RegisterOneClick(game.oneClickName);
+
+                }
+                catch (Exception ex) 
+                {
+                    Logger.Log($"Error ResetOneClickInstall {game.oneClickName}: {ex.Message}");
+                }
+            }
+        }
+
 
         private void MinimizeWindow(object sender, RoutedEventArgs e)
         {
